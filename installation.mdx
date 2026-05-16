@@ -1,0 +1,145 @@
+---
+title: "Installing Kael in your Rust project"
+description: "Add Kael to Cargo.toml, choose optional features, install Linux system libraries, and verify your setup across macOS, Linux, and Windows."
+icon: "download"
+---
+
+Kael is a native desktop UI framework that compiles against platform graphics APIs — Metal on macOS, Blade (Vulkan) on Linux, and DirectX 11 on Windows. Most of the setup is handled by Cargo, but Linux targets require a handful of system libraries to be present before you build. This page covers everything you need to get from zero to a compiling project.
+
+## Adding Kael as a dependency
+
+Kael `0.5.1` is published to [crates.io](https://crates.io/crates/kael). You can also depend on the Git repository directly to track the latest changes.
+
+<CodeGroup>
+
+```toml Cargo.toml (crates.io)
+[dependencies]
+kael = "0.5.1"
+```
+
+```toml Cargo.toml (git)
+[dependencies]
+kael = { git = "https://github.com/Augani/kael" }
+```
+
+</CodeGroup>
+
+After adding the dependency, run `cargo build` to fetch and compile Kael and its transitive dependencies. The first build takes several minutes because Kael compiles platform shaders and links against system graphics libraries.
+
+## Cargo features
+
+Kael exposes optional features you can enable depending on what your application needs. The `default` feature set is suitable for most desktop applications.
+
+| Feature | Default | Description |
+|---|---|---|
+| `default` | Yes | Font loading (`font-kit`), Wayland support, X11 support, Windows manifest |
+| `media` | No | Audio and video playback via `kael-media` |
+| `screen-capture` | No | Screen and media capture via `scap` |
+| `test-support` | No | Testing utilities, leak detection, and randomized test helpers |
+| `inspector` | No | Runtime UI inspector via `kael-macros` |
+
+Enable features in your `Cargo.toml`:
+
+```toml Cargo.toml
+[dependencies]
+kael = { version = "0.5.1", features = ["media", "inspector"] }
+```
+
+<Note>
+  The `test-support` feature is intended for use in `[dev-dependencies]` or test crates. Enabling it in a production build adds overhead and is not recommended.
+</Note>
+
+## Linux system dependencies
+
+On Linux, Kael requires system libraries for Wayland, Vulkan, WebKit, GTK, D-Bus, and notifications. Install them using your distribution's package manager before running `cargo build`.
+
+<Tabs>
+
+<Tab title="Ubuntu / Debian">
+
+```bash
+sudo apt install \
+  libwayland-dev \
+  libxkbcommon-dev \
+  libvulkan-dev \
+  libwebkit2gtk-4.1-dev \
+  libgtk-3-dev \
+  libdbus-1-dev \
+  libnotify-dev
+```
+
+</Tab>
+
+<Tab title="Fedora">
+
+```bash
+sudo dnf install \
+  wayland-devel \
+  libxkbcommon-devel \
+  vulkan-loader-devel \
+  webkit2gtk4.1-devel \
+  gtk3-devel \
+  dbus-devel \
+  libnotify-devel
+```
+
+</Tab>
+
+</Tabs>
+
+<Warning>
+  If any of these libraries are missing, the build will fail with a linker error or a `pkg-config` error naming the missing library. Install the missing package and retry `cargo build`.
+</Warning>
+
+## Platform support
+
+Kael uses a different GPU backend on each platform. You do not need to configure this manually — Cargo selects the correct backend for your target at compile time.
+
+| Platform | Renderer | Status |
+|---|---|---|
+| macOS | Metal | Full support |
+| Linux (X11) | Blade (Vulkan) | Full support |
+| Linux (Wayland) | Blade (Vulkan) | Full support |
+| Windows | DirectX 11 | Full support |
+
+## Building and running examples
+
+Once your dependencies are installed, verify your setup by checking and running the project:
+
+```bash
+# Type-check without producing a binary
+cargo check -p kael
+
+# Run the test suite
+cargo test -p kael
+
+# Run an example from the Kael repository
+cargo run -p kael --example hello_world
+```
+
+The following examples are available in `crates/kael/examples/`:
+
+```bash
+cargo run -p kael --example hello_world
+cargo run -p kael --example animation
+cargo run -p kael --example recycling_list
+cargo run -p kael --example webview_demo
+cargo run -p kael --example form_controls
+cargo run -p kael --example daemon_app
+cargo run -p kael --example platform_features
+```
+
+<Tip>
+  Running examples requires cloning the Kael Git repository. They are not available when depending on the published crate.
+</Tip>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Build an interactive counter application from scratch
+  </Card>
+  <Card title="Entities and context" icon="book" href="/concepts/entities-and-context">
+    Learn how Kael's reactive entity model works
+  </Card>
+</CardGroup>

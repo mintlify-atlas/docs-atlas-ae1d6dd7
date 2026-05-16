@@ -1,81 +1,132 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
-icon: 'rocket'
+title: "Build your first Kael application in Rust"
+description: "Get a GPU-accelerated Kael desktop application running in minutes — from adding the dependency to rendering an interactive counter with live state updates."
+icon: "rocket"
 ---
 
-## Get started in three steps
+Kael applications are built around a simple pattern: you define a struct to hold your application state, implement the `Render` trait on it, and open a window. The framework handles the rest — reactive updates, GPU rendering, and event dispatch — so you can focus on your UI logic. This guide walks you through that pattern from scratch.
 
-Get your documentation site running locally and make your first customization.
+<Steps>
 
-### Step 1: Set up your local environment
+<Step title="Add Kael to Cargo.toml">
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+Create a new Rust binary project and add Kael as a dependency. Kael is available on [crates.io](https://crates.io/crates/kael) and via its Git repository.
 
-### Step 2: Deploy your changes
+<CodeGroup>
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+```toml Cargo.toml (crates.io)
+[dependencies]
+kael = "0.5.1"
+```
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+```toml Cargo.toml (git)
+[dependencies]
+kael = { git = "https://github.com/Augani/kael" }
+```
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+</CodeGroup>
 
-### Step 3: Go live
+<Tip>
+  If you are on Linux, install the required system libraries before building. See the [installation guide](/installation#linux-system-dependencies) for the full list.
+</Tip>
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+</Step>
+
+<Step title="Implement Render on your application struct">
+
+Every Kael window is backed by a struct that implements the `Render` trait. Your struct holds the application state; `render` returns the element tree Kael displays each frame.
+
+The example below is a counter: clicking the "Increment" label increments the count and Kael automatically re-renders the window.
+
+```rust main.rs
+use kael::*;
+
+struct Counter {
+    count: i32,
+}
+
+impl Render for Counter {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        div()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .child(format!("Count: {}", self.count))
+            .child(
+                div()
+                    .cursor_pointer()
+                    .child("Increment")
+                    .on_click(cx.listener(|this, _, _, _| {
+                        this.count += 1;
+                    })),
+            )
+    }
+}
+
+fn main() {
+    Application::new().run(|cx| {
+        cx.open_window(WindowOptions::default(), |_, cx| {
+            cx.new(|_| Counter { count: 0 })
+        })
+        .unwrap();
+    });
+}
+```
+
+A few things to note:
+
+- `div()` is the primary layout element. Chain style methods like `.flex()`, `.flex_col()`, and `.gap_2()` to control layout and spacing.
+- `.child()` accepts strings, formatted strings, and other elements. Children are rendered in order.
+- `cx.listener(...)` creates a closure that receives a mutable reference to your struct, letting you update state directly. Kael schedules a re-render automatically after the handler runs.
+- `cx.new(|_| ...)` registers your struct as a managed entity. The returned handle is what `open_window` uses to drive the render cycle.
+
+</Step>
+
+<Step title="Run the application">
+
+Build and run your project with Cargo:
+
+```bash
+cargo run
+```
+
+A native window opens displaying "Count: 0" and an "Increment" label. Clicking the label increments the counter in real time.
+
+</Step>
+
+</Steps>
+
+## Explore the examples
+
+The Kael repository includes a set of runnable examples that cover animations, webviews, form controls, and more. Clone the repository and run any example with:
+
+```bash
+cargo run -p kael --example hello_world
+cargo run -p kael --example animation
+cargo run -p kael --example recycling_list
+cargo run -p kael --example webview_demo
+cargo run -p kael --example form_controls
+```
+
+The `hello_world` example renders a styled greeting with colored boxes, demonstrating border, shadow, and text color utilities. The `animation` example shows how to apply keyframe animations to SVG elements using `Animation::new` and easing functions like `bounce(ease_in_out)`.
+
+<Note>
+  Examples are defined in `crates/kael/examples/` in the repository. You need to clone the repository to run them — they are not included when depending on the published crate.
+</Note>
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Installation" icon="download" href="/installation">
+    Configure Cargo features and install Linux system dependencies
+  </Card>
+  <Card title="Entities and context" icon="book" href="/concepts/entities-and-context">
+    Understand how Kael's entity model drives reactive state
+  </Card>
+  <Card title="Elements and rendering" icon="layers" href="/concepts/elements-and-rendering">
+    Learn the full element API and the render lifecycle
+  </Card>
+  <Card title="Layout and styling" icon="table-layout" href="/concepts/layout-and-styling">
+    Master flexbox layout, spacing, color, and typography utilities
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

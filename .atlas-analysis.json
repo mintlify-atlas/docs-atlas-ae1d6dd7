@@ -1,0 +1,128 @@
+{
+  "projectType": "framework",
+  "projectName": "Kael",
+  "projectDescription": "A high-performance, GPU-accelerated UI framework for building native desktop applications in Rust, built on GPUI with Metal, Vulkan, and DirectX backends.",
+  "theme": "palm",
+  "primaryColor": "#040404",
+  "lightColor": "#fcfcfc",
+  "darkColor": "#7c7c7c",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "installation"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/entities-and-context",
+              "concepts/elements-and-rendering",
+              "concepts/layout-and-styling",
+              "concepts/reactivity"
+            ]
+          },
+          {
+            "group": "Building UIs",
+            "pages": [
+              "guides/elements",
+              "guides/animations",
+              "guides/theming",
+              "guides/forms-and-input"
+            ]
+          },
+          {
+            "group": "Platform Features",
+            "pages": [
+              "guides/windows-and-multi-window",
+              "guides/platform-integration",
+              "guides/webviews-and-media"
+            ]
+          },
+          {
+            "group": "Extensions & Plugins",
+            "pages": [
+              "guides/plugin-development",
+              "guides/extension-host",
+              "guides/ipc-and-process-isolation"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "guides/workspace-layout",
+              "guides/performance",
+              "guides/testing"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Application",
+            "pages": [
+              "api/app",
+              "api/window",
+              "api/context"
+            ]
+          },
+          {
+            "group": "Elements",
+            "pages": [
+              "api/elements/div-and-layout",
+              "api/elements/text-and-rich-text",
+              "api/elements/lists",
+              "api/elements/form-controls",
+              "api/elements/overlays"
+            ]
+          },
+          {
+            "group": "System",
+            "pages": [
+              "api/theme",
+              "api/animation",
+              "api/plugin",
+              "api/platform"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "GPU-accelerated rendering with Metal, Vulkan (Blade), and DirectX 11 backends",
+    "Entity-based reactive state management with dirty tracking (0% CPU at idle)",
+    "Flexbox and grid layout via Taffy with implicit style transitions",
+    "Rich element library: recycling lists, rich text, canvas, SVG, Lottie animations",
+    "Plugin/extension system with WASM sandboxing and process isolation",
+    "System tray, global hotkeys, native dialogs, notifications, and WebViews",
+    "Theme system with hot-reload from TOML/JSON",
+    "Multi-window support with workspace and panel layout management",
+    "Media playback and screen capture support",
+    "Biometric authentication and power-aware rendering"
+  ],
+  "publicApiSurface": [
+    "Application::new()",
+    "cx.open_window(WindowOptions, builder)",
+    "impl Render for T { fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement }",
+    "div() / label() / img() / svg() / canvas()",
+    "uniform_list() / recycling_list()",
+    "text_input() / checkbox() / toggle() / slider() / select() / date_picker()",
+    "Animation::new(duration).easing(Easing::*).repeat(Repeat::*)",
+    "Theme::from_json_str() / Theme::from_toml_str() / Theme::watch_file()",
+    "PluginManifest { id, name, version, entry_point, execution_model, capabilities, contributions }",
+    "ExtensionHostRuntime::new(host, supervisor, extensions_dir, app_id)",
+    "IpcTransport / encode_frame() / decode_frame()",
+    "WorkspaceState / TabGroup / DockArea",
+    "cx.new(builder) / cx.update_entity() / cx.read_entity()",
+    "#[derive(Render)] / #[derive(Action)] / register_action!()"
+  ]
+}

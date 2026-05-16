@@ -1,0 +1,95 @@
+---
+title: "Kael: GPU-accelerated UI framework for Rust"
+description: "Kael is a high-performance, GPU-accelerated UI framework for building native desktop applications in Rust, with Metal, Vulkan, and DirectX backends."
+---
+
+Kael is a GPU-accelerated UI framework for building native desktop applications in Rust. Built on top of [GPUI](https://github.com/zed-industries/zed/tree/main/crates/gpui) from Zed Industries, Kael extends it with webviews, media playback, system tray, form controls, rich text, Lottie animations, blur effects, gesture recognition, theming, and more — all while delivering 60fps with near-zero CPU usage at idle through dirty tracking and render-on-demand.
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Build your first Kael application in minutes with a working counter example
+  </Card>
+  <Card title="Installation" icon="download" href="/installation">
+    Add Kael to your Cargo project and configure platform dependencies
+  </Card>
+  <Card title="Core Concepts" icon="book" href="/concepts/entities-and-context">
+    Learn the entity model, rendering lifecycle, and reactivity system
+  </Card>
+  <Card title="API Reference" icon="code" href="/api/app">
+    Explore the full public API: App, Window, elements, themes, and plugins
+  </Card>
+</CardGroup>
+
+## Why Kael?
+
+Kael targets macOS, Linux (X11 and Wayland), and Windows with platform-native rendering backends — Metal on macOS, Blade (Vulkan) on Linux, and DirectX 11 on Windows. The framework uses dirty tracking so the GPU is only invoked when the UI actually changes, resulting in idle CPU usage of 0%.
+
+<CardGroup cols={2}>
+  <Card title="Rendering & Graphics" icon="gpu-card">
+    GPU-accelerated with per-platform shaders, canvas drawing, backdrop blur, Lottie animations, and SVG rendering
+  </Card>
+  <Card title="Layout & Elements" icon="table-layout">
+    Flexbox and grid layout via Taffy, rich text, recycling lists, form controls, and spring animations
+  </Card>
+  <Card title="Platform Integration" icon="desktop">
+    System tray, global hotkeys, native dialogs, notifications, WebViews, media playback, and screen capture
+  </Card>
+  <Card title="Plugin System" icon="puzzle-piece">
+    Extension host with WASM sandboxing, process isolation, typed IPC, and capability-based security
+  </Card>
+</CardGroup>
+
+## Platform support
+
+| Platform | Renderer | Status |
+|----------|----------|--------|
+| macOS | Metal | Full support |
+| Linux (X11) | Blade (Vulkan) | Full support |
+| Linux (Wayland) | Blade (Vulkan) | Full support |
+| Windows | DirectX 11 | Full support |
+
+## Quick example
+
+```rust Cargo.toml
+[dependencies]
+kael = { git = "https://github.com/Augani/kael" }
+```
+
+```rust main.rs
+use kael::*;
+
+struct Counter {
+    count: i32,
+}
+
+impl Render for Counter {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        div()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .child(format!("Count: {}", self.count))
+            .child(
+                div()
+                    .cursor_pointer()
+                    .child("Increment")
+                    .on_click(cx.listener(|this, _, _, _| {
+                        this.count += 1;
+                    })),
+            )
+    }
+}
+
+fn main() {
+    Application::new().run(|cx| {
+        cx.open_window(WindowOptions::default(), |_, cx| {
+            cx.new(|_| Counter { count: 0 })
+        })
+        .unwrap();
+    });
+}
+```
+
+<Note>
+  Kael is built on GPUI, the UI framework created by Zed Industries for the Zed code editor. The original GPUI code is licensed under Apache-2.0. Kael itself is also Apache-2.0.
+</Note>
